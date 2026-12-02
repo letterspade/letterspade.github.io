@@ -70,6 +70,12 @@
   .meta .t{ font-family:var(--font-heading); font-weight:700; font-size:1rem; text-transform:uppercase; letter-spacing:-0.03em; }
   .meta .tc{ font-family:var(--font-caption); color:var(--soft); }
   .stage.playing{ border-color:var(--ink); }
+  .meta .t-wrap{ display:flex; align-items:baseline; gap:0.9rem; }
+  .takes{ display:inline-flex; align-items:baseline; gap:0.4rem; font-family:var(--font-caption); font-size:0.72rem; color:var(--soft); }
+  .takes i{ font-style:normal; }
+  .takes button{ font:inherit; background:none; border:none; border-bottom:1px solid transparent; padding:0 0 1px; color:var(--soft); cursor:pointer; }
+  .takes button:hover{ color:var(--ink); }
+  .takes button.on{ color:var(--wine); border-bottom-color:var(--wine); }
 
   @media (max-width:760px){
     .site{ grid-template-columns:1fr; }
@@ -120,7 +126,7 @@
       </article>
       <article class="clip" id="interview">
         <div class="stage stage-video"><video playsinline preload="metadata" poster="videos/interview.jpg" src="videos/interview.mp4"></video><div class="ruler" role="slider" tabindex="0" aria-label="Scrub"><i class="played"></i><b class="needle"></b></div></div>
-        <div class="meta"><span class="t">The Interview</span><span class="tc" data-runtime="00:31">00:31</span></div>
+        <div class="meta"><span class="t-wrap"><span class="t">The Interview</span><span class="takes" aria-label="Examples"><button type="button" class="on" data-src="videos/interview.mp4" data-poster="videos/interview.jpg" data-runtime="00:31">01</button><i>/</i><button type="button" data-src="videos/interview-credal.mp4" data-poster="videos/interview-credal.jpg" data-runtime="00:30">02</button></span></span><span class="tc" data-runtime="00:31">00:31</span></div>
       </article>
       <article class="clip" id="address">
         <div class="stage stage-video"><video playsinline preload="metadata" poster="videos/address.jpg" src="videos/address.mp4"></video><div class="ruler" role="slider" tabindex="0" aria-label="Scrub"><i class="played"></i><b class="needle"></b></div></div>
@@ -166,6 +172,16 @@
       ruler.addEventListener('pointerup', function(){ dragging = false; ruler.classList.remove('drag'); if(wasPlaying && v.paused) v.play(); });
       ruler.addEventListener('pointercancel', function(){ dragging = false; ruler.classList.remove('drag'); });
       ruler.addEventListener('keydown', function(e){ if(!v.duration) return; var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if(d){ e.preventDefault(); v.currentTime = Math.min(v.duration, Math.max(0, v.currentTime + d)); tc.textContent = fmt(v.currentTime) + ' / ' + tc.dataset.runtime; paint(); } });
+    });
+    document.querySelectorAll('.takes').forEach(function(t){
+      var clip = t.closest('.clip'), v = clip.querySelector('video'), tc = clip.querySelector('.tc'), btns = t.querySelectorAll('button');
+      btns.forEach(function(b){ b.addEventListener('click', function(){
+        if(b.classList.contains('on')) return;
+        btns.forEach(function(x){ x.classList.toggle('on', x === b); });
+        v.pause(); v.poster = b.dataset.poster; v.src = b.dataset.src; v.load();
+        tc.dataset.runtime = b.dataset.runtime; tc.textContent = b.dataset.runtime;
+        clip.querySelector('.played').style.width = '0'; clip.querySelector('.needle').style.left = '0';
+      }); });
     });
     var links = document.querySelectorAll('.toc a'), clips = document.querySelectorAll('.clip');
     if('IntersectionObserver' in window){
